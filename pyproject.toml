@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stochastic-vol-surface-pricer"
+version = "1.0.0"
+description = "Derivatives pricing & stochastic volatility calibration engine: Black-Scholes-Merton Greeks, SABR vol surface calibration, Heston Fourier & Monte Carlo, and CRR American options."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Kai Teng", email = "632125398@qq.com"}]
+requires-python = ">=3.10"
+keywords = ["quantitative-finance", "derivatives", "options-pricing", "sabr", "heston", "volatility-surface", "black-scholes"]
+
+[project.scripts]
+vol-pricer = "vol_pricer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

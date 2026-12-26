@@ -43,13 +43,13 @@ def _smile_svg(cal: SABRCalibrationResult, width: int = 720, height: int = 260) 
 
     return (
         f'<svg viewBox="0 0 {width} {height}" width="100%" height="auto" '
-        f'style="background:#0f172a;border-radius:12px;border:1px solid #1e293b">'
-        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{width - pad_r}" y2="{pad_t + ph}" stroke="#334155" />'
-        f'<line x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t + ph}" stroke="#334155" />'
-        f'<polyline fill="none" stroke="#f97316" stroke-width="2.6" points="{poly_pts}" />'
+        f'style="background:#fffaf3;border-radius:12px;border:1px solid rgba(180,83,9,0.16)">'
+        f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{width - pad_r}" y2="{pad_t + ph}" stroke="#d6ccc2" />'
+        f'<line x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t + ph}" stroke="#d6ccc2" />'
+        f'<polyline fill="none" stroke="#c2410c" stroke-width="2.6" points="{poly_pts}" />'
         f"{dots}{x_ticks}{y_ticks}"
-        f'<text x="{width - 130}" y="20" fill="#f97316" font-size="11" font-weight="600">— SABR Fit</text>'
-        f'<text x="{width - 60}" y="20" fill="#38bdf8" font-size="11" font-weight="600">● Market IV</text>'
+        f'<text x="{width - 130}" y="20" fill="#c2410c" font-size="11" font-weight="600">— SABR Fit</text>'
+        f'<text x="{width - 60}" y="20" fill="#0284c7" font-size="11" font-weight="600">● Market IV</text>'
         f"</svg>"
     )
 
@@ -75,19 +75,19 @@ def generate_html_report(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Stochastic Volatility & Derivatives Analytics Report</title>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #020617; color: #e2e8f0; margin: 0; padding: 32px; }}
+    body {{ font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: linear-gradient(155deg, #fdfaf5 0%, #fff4e6 55%, #fae8d0 100%); color: #292524; margin: 0; padding: 32px; }}
     .wrap {{ max-width: 1040px; margin: 0 auto; }}
-    h1 {{ font-size: 1.85rem; margin: 0 0 6px; }}
-    .sub {{ color: #94a3b8; margin-bottom: 24px; }}
-    .card {{ background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 22px; margin-bottom: 20px; }}
+    h1 {{ font-size: 1.85rem; margin: 0 0 6px; color: #7c2d12; }}
+    .sub {{ color: #78716c; margin-bottom: 24px; }}
+    .card {{ background: rgba(255, 254, 251, 0.9); border: 1px solid rgba(180, 83, 9, 0.16); border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 10px 26px rgba(124, 45, 18, 0.06); }}
     .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }}
-    .kpi {{ background: #1e293b; border-radius: 10px; padding: 14px 16px; }}
-    .kpi span {{ display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 4px; }}
-    .kpi strong {{ font-size: 1.15rem; color: #fb923c; }}
+    .kpi {{ background: #fff7ed; border: 1px solid rgba(234, 88, 12, 0.16); border-radius: 12px; padding: 14px 16px; }}
+    .kpi span {{ display: block; font-size: 0.8rem; color: #78716c; margin-bottom: 4px; }}
+    .kpi strong {{ font-size: 1.15rem; color: #c2410c; }}
     table {{ width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }}
-    th, td {{ padding: 9px 12px; border-bottom: 1px solid #1e293b; text-align: right; }}
+    th, td {{ padding: 9px 12px; border-bottom: 1px solid rgba(180, 83, 9, 0.12); text-align: right; }}
     th:first-child, td:first-child {{ text-align: left; }}
-    th {{ color: #94a3b8; }}
+    th {{ color: #78716c; }}
   </style>
 </head>
 <body>

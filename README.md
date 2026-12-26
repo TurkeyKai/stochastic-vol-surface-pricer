@@ -76,3 +76,20 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - Hagan, P. S., Kumar, D., Lesniewski, A. S., & Woodward, D. E. (2002). *Managing smile risk*. Wilmott Magazine, 84–108.
 - Heston, S. L. (1993). *A closed-form solution for options with stochastic volatility*. Review of Financial Studies, 6(2), 327–343.
 - Albrecher, H., Mayer, P., Schoutens, W., & Tistaert, J. (2007). *The little Heston trap*. Wilmott Magazine, 83–92.
+
+
+---
+
+## Beginner-Friendly Step-by-Step Guide (EN + 中文详解)
+
+> **New to Derivatives & Volatility Surfaces? Start here! / 金融衍生品与波动率曲面零基础入门**
+
+1. **Step 1 — Start with Black-Scholes & Greeks (从 BSM 与希腊字母开始)**  
+   Black-Scholes assumes constant volatility $\sigma$. **Delta ($\Delta$)** measures price sensitivity to the stock, **Gamma ($\Gamma$)** measures curvature, **Vega ($\mathcal{V}$)** measures sensitivity to volatility, while **Vanna & Volga** are 2nd-order cross-sensitivities used on real options desks.
+2. **Step 2 — Why SABR & Heston? (为什么真实市场需要 SABR 和 Heston？)**  
+   Real market options exhibit a **Volatility Smile / Skew** (out-of-the-money puts trade at higher implied vol than calls). `calibrate_sabr_smile` fits $(\alpha, \rho, \nu)$ to match the observed smile; `heston_european_price` & `heston_mc_price` let variance itself evolve randomly so you can price path-dependent **Asian & Barrier** exotics.
+3. **Step 3 — Run & Open the Warm-Toned HTML Report (一键运行并打开报告)**  
+   ```bash
+   PYTHONPATH=src python3 -m vol_pricer --mc-paths 6000 --seed 42 --report docs/sample_report.html
+   ```
+   Open `docs/sample_report.html` to view the fitted SABR volatility smile curve and cross-model pricing comparison.

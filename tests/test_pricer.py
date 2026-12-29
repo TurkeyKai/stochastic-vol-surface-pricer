@@ -108,6 +108,20 @@ class TestVolPricer(unittest.TestCase):
             self.assertTrue(out.exists())
             self.assertIn("<svg", html_doc)
 
+    def test_merton_no_early_exercise_call_and_greek_bounds(self) -> None:
+        # Non-dividend American call must equal European call (Merton theorem)
+        crr_call = crr_binomial_price(100.0, 95.0, 1.0, 0.05, 0.25, dividend=0.0, option_type="call", steps=300)
+        self.assertAlmostEqual(crr_call.american_price, crr_call.european_price, places=8)
+        self.assertAlmostEqual(crr_call.early_exercise_premium, 0.0, places=8)
+
+        # Delta bounds and positivity of gamma/vega across moneyness
+        itm_call = bsm_price_and_greeks(130.0, 100.0, 0.5, 0.04, 0.22, option_type="call")
+        otm_put = bsm_price_and_greeks(130.0, 100.0, 0.5, 0.04, 0.22, option_type="put")
+        self.assertTrue(0.85 < itm_call.delta < 1.0)
+        self.assertTrue(-0.15 < otm_put.delta < 0.0)
+        self.assertGreater(itm_call.gamma, 0.0)
+        self.assertGreater(itm_call.vega, 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

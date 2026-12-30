@@ -8,6 +8,7 @@ from typing import Sequence
 from .american import crr_binomial_price
 from .black_scholes import bsm_price_and_greeks
 from .heston import HestonParams, heston_european_price, heston_mc_price
+from .lm_studio import generate_vol_desk_brief
 from .report import generate_html_report
 from .sabr import SABRParams, calibrate_sabr_smile, sabr_implied_vol
 
@@ -25,6 +26,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--mc-paths", type=int, default=8000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--report", type=str, default=None)
+    parser.add_argument("--lm-studio", action="store_true", help="Generate Vol-Surface Desk Brief via local LM Studio")
+    parser.add_argument("--lm-studio-url", type=str, default="http://localhost:1234/v1")
+    parser.add_argument("--model", type=str, default="local-model")
     args = parser.parse_args(argv)
 
     bsm = bsm_price_and_greeks(args.spot, args.strike, args.maturity, args.rate, args.vol, option_type="call")
@@ -61,6 +65,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"Heston MC Euro    : {h_mc.price:.4f} +/- {h_mc.std_error:.4f} ({h_mc.n_paths} paths)")
     print(f"Heston MC Asian   : {h_asian.price:.4f} +/- {h_asian.std_error:.4f}")
     print(f"CRR American Put  : {crr.american_price:.4f} (European={crr.european_price:.4f}, EEP=+{crr.early_exercise_premium:.4f})")
+
+    if args.lm_studio:
+        brief = generate_vol_desk_brief(bsm, cal, hp, h_analytic, h_mc, crr, base_url=args.lm_studio_url, model=args.model)
+        print(f"\n--- Vol Desk Brief [{brief.source} / {brief.model}] ---")
+        print(brief.brief_markdown)
 
     if args.report:
         generate_html_report(cal, bsm, h_analytic, h_mc, crr, output_path=args.report)

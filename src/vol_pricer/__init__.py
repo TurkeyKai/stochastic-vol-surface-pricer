@@ -8,6 +8,7 @@ from .heston import (
     heston_european_price,
     heston_mc_price,
 )
+from .lm_studio import VolDeskBrief, build_vol_desk_prompt, generate_vol_desk_brief
 from .report import generate_html_report
 from .sabr import (
     SABRCalibrationResult,
@@ -30,5 +31,8 @@ __all__ = [
     "heston_mc_price",
     "CRRResult",
     "crr_binomial_price",
+    "VolDeskBrief",
+    "build_vol_desk_prompt",
+    "generate_vol_desk_brief",
     "generate_html_report",
 ]

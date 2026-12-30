@@ -18,6 +18,7 @@ Built by **Kai Teng** (Actuarial Science Specialist & Statistics/Math Minor, Uni
   - Semi-analytical **Fourier integration** using the Albrecher et al. (2007) numerically stable ("little Heston trap"-free) characteristic function.
   - **Antithetic Full-Truncation Euler Monte Carlo** supporting **European, Arithmetic Asian, Up-and-Out, and Down-and-Out Barrier** options with standard error estimates.
 - **American Options (`american.py`)**: Recombining **Cox-Ross-Rubinstein (CRR)** binomial lattice with explicit **Early Exercise Premium (EEP)** decomposition.
+- **Local LM Studio Vol-Surface Desk Copilot (`lm_studio.py`)**: Zero-dependency `urllib.request` client for `http://localhost:1234/v1` reviewing SABR RMSE, Heston Feller convergence, and Vanna/Volga hedging with automatic offline fallback.
 - **Interactive HTML Report (`report.py`)**: Generates a standalone SVG-charted SABR smile calibration and cross-model valuation dashboard (`docs/sample_report.html`).
 
 ---
@@ -26,6 +27,7 @@ Built by **Kai Teng** (Actuarial Science Specialist & Statistics/Math Minor, Uni
 
 ```bash
 PYTHONPATH=src python3 -m vol_pricer --mc-paths 6000 --seed 42 --report docs/sample_report.html
+PYTHONPATH=src python3 -m vol_pricer --mc-paths 2000 --lm-studio
 ```
 
 ```text

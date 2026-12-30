@@ -2,23 +2,29 @@
 
 from __future__ import annotations
 
+import io
+import json
 import math
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from vol_pricer import (
     HestonParams,
     SABRParams,
     bsm_price_and_greeks,
+    build_vol_desk_prompt,
     calibrate_sabr_smile,
     crr_binomial_price,
     generate_html_report,
+    generate_vol_desk_brief,
     heston_european_price,
     heston_mc_price,
     implied_volatility,
     sabr_implied_vol,
 )
+from vol_pricer.cli import main as cli_main
 
 
 class TestVolPricer(unittest.TestCase):
@@ -121,6 +127,56 @@ class TestVolPricer(unittest.TestCase):
         self.assertTrue(-0.15 < otm_put.delta < 0.0)
         self.assertGreater(itm_call.gamma, 0.0)
         self.assertGreater(itm_call.vega, 0.0)
+
+    def test_lm_studio_vol_desk_brief_live_mock(self) -> None:
+        forward = 104.6
+        strikes = [85.0, 95.0, 105.0, 115.0, 125.0]
+        true_p = SABRParams(alpha=2.0, beta=0.5, rho=-0.55, nu=0.45)
+        mkt = [sabr_implied_vol(forward, k, 1.0, true_p) for k in strikes]
+        cal = calibrate_sabr_smile(forward, 1.0, strikes, mkt, beta=0.5)
+        bsm_call = bsm_price_and_greeks(100.0, 100.0, 1.0, 0.045, 0.22, option_type="call")
+        hp = HestonParams(v0=0.0484, kappa=2.0, theta=0.0484, sigma_v=0.35, rho=-0.7)
+        h_ana = heston_european_price(100.0, 100.0, 1.0, 0.045, hp)
+        h_mc = heston_mc_price(100.0, 100.0, 1.0, 0.045, hp, n_paths=600, n_steps=40, seed=1)
+        crr = crr_binomial_price(100.0, 100.0, 1.0, 0.045, 0.22, option_type="put", steps=100)
+
+        prompt = build_vol_desk_prompt(bsm_call, cal, hp, h_ana, h_mc, crr)
+        self.assertIn("Feller Ratio", prompt)
+        fake_resp = MagicMock()
+        fake_resp.read.return_value = json.dumps(
+            {
+                "model": "qwen2.5-7b-instruct",
+                "choices": [{"message": {"content": "- Hedge negative Vanna across spot-vol rallies."}}],
+            }
+        ).encode("utf-8")
+        fake_resp.__enter__.return_value = fake_resp
+        with patch("urllib.request.urlopen", return_value=fake_resp):
+            brief = generate_vol_desk_brief(bsm_call, cal, hp, h_ana, h_mc, crr, model="qwen2.5-7b-instruct")
+        self.assertEqual(brief.source, "lm_studio")
+        self.assertIn("Vanna", brief.brief_markdown)
+
+    def test_lm_studio_vol_desk_brief_offline_fallback(self) -> None:
+        forward = 104.6
+        strikes = [85.0, 95.0, 105.0, 115.0, 125.0]
+        true_p = SABRParams(alpha=2.0, beta=0.5, rho=-0.55, nu=0.45)
+        mkt = [sabr_implied_vol(forward, k, 1.0, true_p) for k in strikes]
+        cal = calibrate_sabr_smile(forward, 1.0, strikes, mkt, beta=0.5)
+        bsm_call = bsm_price_and_greeks(100.0, 100.0, 1.0, 0.045, 0.22, option_type="call")
+        hp = HestonParams(v0=0.0484, kappa=2.0, theta=0.0484, sigma_v=0.35, rho=-0.7)
+        h_ana = heston_european_price(100.0, 100.0, 1.0, 0.045, hp)
+        h_mc = heston_mc_price(100.0, 100.0, 1.0, 0.045, hp, n_paths=600, n_steps=40, seed=1)
+        crr = crr_binomial_price(100.0, 100.0, 1.0, 0.045, 0.22, option_type="put", steps=100)
+        with patch("urllib.request.urlopen", side_effect=OSError("connection refused")):
+            brief = generate_vol_desk_brief(bsm_call, cal, hp, h_ana, h_mc, crr)
+        self.assertEqual(brief.source, "offline_fallback")
+        self.assertIn("SABR Smile Fit", brief.brief_markdown)
+
+    def test_cli_with_lm_studio_flag_fallback(self) -> None:
+        buf = io.StringIO()
+        with patch("urllib.request.urlopen", side_effect=OSError("offline")), patch("sys.stdout", buf):
+            rc = cli_main(["--mc-paths", "600", "--lm-studio"])
+        self.assertEqual(rc, 0)
+        self.assertIn("Vol Desk Brief [offline_fallback", buf.getvalue())
 
 
 if __name__ == "__main__":
